@@ -27,9 +27,12 @@
         .tab-content { display:none; width:100%; }
         .card { background:#fff; padding:2rem; border-radius:12px; border:1px solid var(--bd); box-shadow:0 1px 3px rgba(0,0,0,.05); width:100%; }
         .card h2 { font-size:1.25rem; color:var(--s); }
-        .grid-2 { display:grid; grid-template-columns:1fr 2fr; gap:1.25rem; }
-        .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
-        @media(max-width:768px) { .grid-2,.grid-3 { grid-template-columns:1fr; gap:0; } }
+
+        /* จัดสัดส่วนกริดให้ รหัสนักเรียน = คะแนนเก็บ (1 ส่วน) และ ชื่อ-นามสกุล ตรงแนวกับ คะแนนกลางภาค (2 ส่วน) */
+        .grid-top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:1.25rem; }
+        .grid-score { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; }
+        @media(max-width:768px) { .grid-top,.grid-score { grid-template-columns:1fr; gap:0; } }
+
         .fg { margin-bottom:1.2rem; }
         .fg label { display:block; font-size:.92rem; font-weight:500; margin-bottom:.4rem; }
         .fg input, .search { padding:.75rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.95rem; width:100%; }
@@ -92,11 +95,11 @@
             </div>
             <div id="a-err" class="alert err"></div>
             <form id="form">
-                <div class="grid-2">
+                <div class="grid-top">
                     <div class="fg"><label>รหัสนักเรียน *</label><input id="id" placeholder="เช่น 67001"></div>
                     <div class="fg"><label>ชื่อ-นามสกุล *</label><input id="name" placeholder="เช่น เด็กชายรักเรียน ไพธอน"></div>
                 </div>
-                <div class="grid-3">
+                <div class="grid-score">
                     <div class="fg"><label>คะแนนเก็บ / ปฏิบัติการ (เต็ม 50) *</label><input type="number" id="w" step="0.5" placeholder="0 - 50"></div>
                     <div class="fg"><label>คะแนนสอบกลางภาค (เต็ม 20) *</label><input type="number" id="m" step="0.5" placeholder="0 - 20"></div>
                     <div class="fg"><label>คะแนนสอบปลายภาค (เต็ม 30) *</label><input type="number" id="f" step="0.5" placeholder="0 - 30"></div>
