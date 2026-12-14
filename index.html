@@ -55,7 +55,7 @@
             color: #cbd5e1;
         }
 
-        /* ขยายพื้นที่แสดงผลให้เต็มหน้าจอ PC (เหลือขอบซ้าย-ขวาเพียงเล็กน้อยเพื่อความสวยงาม) */
+        /* ขยายพื้นที่แสดงผลให้เต็มหน้าจอ PC */
         .container {
             width: 100%;
             max-width: 100%;
@@ -171,34 +171,49 @@
             width: 100%;
         }
 
-        /* ฟอร์มกรอกข้อมูลจัดให้อยู่กึ่งกลางและมีขนาดพอดีสายตา ไม่ยืดยาวเกินไปบนจอใหญ่ */
-        .form-card {
-            max-width: 620px;
-            margin: 0.5rem auto;
-        }
-
         .card h2 {
             font-size: 1.25rem;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.25rem;
             color: var(--secondary);
             border-bottom: 1px solid var(--border);
             padding-bottom: 0.65rem;
         }
 
+        /* จัดวางฟอร์มแบบเต็มจอให้สมดุลและกรอกง่าย */
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.25rem;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid-2,
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
         .form-group {
-            margin-bottom: 1.1rem;
+            margin-bottom: 1.2rem;
         }
 
         .form-group label {
             display: block;
             font-size: 0.92rem;
             font-weight: 500;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.4rem;
         }
 
         .form-group input {
             width: 100%;
-            padding: 0.7rem 0.9rem;
+            padding: 0.75rem 0.95rem;
             border: 1px solid var(--border);
             border-radius: 8px;
             font-size: 0.95rem;
@@ -212,7 +227,7 @@
 
         .btn {
             width: 100%;
-            padding: 0.75rem 1rem;
+            padding: 0.8rem 1.2rem;
             border: none;
             border-radius: 8px;
             font-size: 0.95rem;
@@ -411,32 +426,43 @@
         <button id="btn-docs" class="tab-btn" onclick="switchMainTab('docs')">หลักการทำงานและประโยชน์</button>
     </div>
 
-    <!-- ส่วนย่อย A: เพิ่มข้อมูลและคำนวณเกรด -->
+    <!-- ส่วนย่อย A: เพิ่มข้อมูลและคำนวณเกรด (แบบเต็มจอเหมือนตารางสรุปผลการเรียน) -->
     <div id="tab-add" class="tab-content active">
-        <div class="card form-card">
-            <h2>เพิ่มข้อมูลและคำนวณเกรด</h2>
+        <div class="card">
+            <div class="table-header">
+                <h2 style="margin-bottom:0; border:none; padding:0;">เพิ่มข้อมูลและคำนวณเกรด</h2>
+                <button type="button" class="btn btn-outline" onclick="openAppSection('table')">ไปที่ตารางสรุปผลการเรียน →</button>
+            </div>
+
             <div id="alert-error-box" class="alert alert-error"></div>
+
             <form id="grade-form">
-                <div class="form-group">
-                    <label>รหัสนักเรียน *</label>
-                    <input type="text" id="std-id" placeholder="เช่น 67001">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label>รหัสนักเรียน *</label>
+                        <input type="text" id="std-id" placeholder="เช่น 67001">
+                    </div>
+                    <div class="form-group">
+                        <label>ชื่อ-นามสกุล *</label>
+                        <input type="text" id="std-name" placeholder="เช่น เด็กชายรักเรียน ไพธอน">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>ชื่อ-นามสกุล *</label>
-                    <input type="text" id="std-name" placeholder="เช่น เด็กชายรักเรียน ไพธอน">
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label>คะแนนเก็บ / ปฏิบัติการ (เต็ม 50) *</label>
+                        <input type="number" id="score-work" step="0.5" placeholder="0 - 50">
+                    </div>
+                    <div class="form-group">
+                        <label>คะแนนสอบกลางภาค (เต็ม 20) *</label>
+                        <input type="number" id="score-mid" step="0.5" placeholder="0 - 20">
+                    </div>
+                    <div class="form-group">
+                        <label>คะแนนสอบปลายภาค (เต็ม 30) *</label>
+                        <input type="number" id="score-final" step="0.5" placeholder="0 - 30">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>คะแนนเก็บ / ปฏิบัติการ (เต็ม 50) *</label>
-                    <input type="number" id="score-work" step="0.5" placeholder="0 - 50">
-                </div>
-                <div class="form-group">
-                    <label>คะแนนสอบกลางภาค (เต็ม 20) *</label>
-                    <input type="number" id="score-mid" step="0.5" placeholder="0 - 20">
-                </div>
-                <div class="form-group">
-                    <label>คะแนนสอบปลายภาค (เต็ม 30) *</label>
-                    <input type="number" id="score-final" step="0.5" placeholder="0 - 30">
-                </div>
+
                 <button type="submit" class="btn btn-primary">บันทึกข้อมูลและดูตารางสรุปผล</button>
             </form>
         </div>
