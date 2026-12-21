@@ -1,4 +1,84 @@
-.cselect-menu {
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการคะแนนนักเรียน/IoT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --p:#2563eb; --pd:#1d4ed8; --s:#0f172a; --bg:#f8fafc; --t:#1e293b; --m:#64748b; --bd:#e2e8f0; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Prompt',sans-serif; }
+        body { background:var(--bg); color:var(--t); line-height:1.6; min-height:100vh; display:flex; flex-direction:column; }
+        header { background:linear-gradient(135deg,var(--s),var(--pd)); color:#fff; padding:1.5rem 2rem; text-align:center; box-shadow:0 4px 6px -1px rgba(0,0,0,.1); }
+        header h1 { font-size:1.7rem; font-weight:600; margin-bottom:.25rem; }
+        header p { font-size:.95rem; color:#cbd5e1; }
+        .container { width:100%; margin:1.5rem 0; padding:0 2.5vw; flex:1; }
+        .tabs { display:flex; gap:.6rem; margin-bottom:1.5rem; border-bottom:2px solid var(--bd); padding-bottom:.65rem; flex-wrap:wrap; align-items:center; }
+        .dropdown { position:relative; width:255px; }
+        .tab-btn { padding:.65rem 1.25rem; border:none; background:transparent; color:var(--m); font-size:.95rem; font-weight:500; cursor:pointer; border-radius:8px; transition:.2s; display:inline-flex; align-items:center; gap:.5rem; }
+        .dropdown .tab-btn { width:100%; justify-content:space-between; }
+        .tab-btn:hover { background:#e2e8f0; color:var(--t); }
+        .tab-btn.active { background:var(--p); color:#fff; }
+
+        .arrow { width:18px; height:18px; transition:transform .22s ease; flex-shrink:0; }
+        .dropdown.open .arrow { transform:rotate(180deg); }
+
+        .dropdown-menu { display:none; position:absolute; top:calc(100% + 6px); left:0; width:100%; background:#fff; border-radius:8px; border:1px solid var(--bd); box-shadow:0 10px 25px -5px rgba(0,0,0,.1); z-index:100; overflow:hidden; }
+        .dropdown.open .dropdown-menu, .tab-content.active { display:block; }
+        .dropdown-item { width:100%; text-align:left; padding:.75rem 1.15rem; border:none; background:transparent; color:var(--t); font-size:.92rem; cursor:pointer; }
+        .dropdown-item:hover { background:#f1f5f9; color:var(--p); }
+        .dropdown-item.active-sub { background:#eff6ff; color:var(--pd); font-weight:600; }
+        .tab-content { display:none; width:100%; }
+        .card { background:#fff; padding:2rem; border-radius:12px; border:1px solid var(--bd); box-shadow:0 1px 3px rgba(0,0,0,.05); width:100%; }
+        .card h2 { font-size:1.25rem; color:var(--s); }
+
+        .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; margin-bottom:1.25rem; }
+        .span-2 { grid-column:span 2; }
+        .span-3 { grid-column:span 3; }
+        @media(max-width:768px) { .form-grid { grid-template-columns:1fr; gap:1rem; } .span-2, .span-3 { grid-column:span 1; } }
+
+        .fg label { display:block; font-size:.92rem; font-weight:500; margin-bottom:.4rem; }
+
+        .fg input {
+            padding:.75rem .95rem;
+            border:1px solid var(--bd);
+            border-radius:8px;
+            font-size:.95rem;
+            line-height:1.4;
+            width:100%;
+            background:#fff;
+            color:var(--t);
+        }
+        .fg input:focus, .search:focus { outline:none; border-color:var(--p); }
+
+        .search { padding:.5rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.9rem; width:220px; background:#fff; color:var(--t); }
+
+        /* Custom Dropdown มินิมอล ขอบโค้ง 8px และระยะห่างเท่ากับช่องข้อความอื่น 100% */
+        .cselect { position:relative; width:100%; }
+        .cselect-btn {
+            width:100%;
+            padding:.75rem .95rem;
+            border:1px solid var(--bd);
+            border-radius:8px;
+            background:#fff;
+            color:var(--t);
+            font-size:.95rem;
+            line-height:1.4;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:.75rem;
+            text-align:left;
+            transition:border-color .2s ease;
+        }
+        .cselect-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .cselect-btn:focus { outline:none; border-color:var(--p); }
+        .cselect.open .cselect-btn { border-color:var(--p); }
+        .cselect .sel-arrow { width:18px; height:18px; color:var(--m); flex-shrink:0; transition:transform .22s ease, color .2s ease; }
+        .cselect.open .sel-arrow { transform:rotate(180deg); color:var(--p); }
+
+        .cselect-menu {
             display:none;
             position:absolute;
             top:calc(100% + 6px);
@@ -36,3 +116,397 @@
         .cselect.filter-cs { width:260px; }
         .cselect.filter-cs .cselect-btn { padding:.5rem .95rem; font-size:.9rem; }
         .cselect.filter-cs .cselect-item { font-size:.9rem; padding:.5rem .95rem; }
+
+        .btn { padding:.8rem 1.2rem; border:none; border-radius:8px; font-size:.95rem; font-weight:500; cursor:pointer; transition:.2s; width:100%; }
+        .btn-p { background:var(--p); color:#fff; }
+        .btn-p:hover { background:var(--pd); }
+        .btn-o { background:#fff; border:1px solid var(--bd); color:var(--t); }
+        .btn-o:hover { background:#f1f5f9; }
+        .btn-sm { width:auto; padding:.5rem 1rem; font-size:.88rem; }
+        .alert { padding:.85rem 1rem; border-radius:8px; font-size:.9rem; margin-bottom:1rem; display:none; }
+        .err { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+        .ok { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+        .th-bar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+        table { width:100%; border-collapse:collapse; font-size:.93rem; }
+        th, td { padding:.85rem .75rem; text-align:left; border-bottom:1px solid var(--bd); }
+        th { background:var(--bg); font-weight:600; color:var(--s); white-space:nowrap; }
+        tbody tr:nth-child(even) { background:var(--bg); }
+        tbody tr:hover { background:#eff6ff; }
+        .empty td { text-align:center; color:var(--m); padding:3rem 1rem; background:#fff!important; }
+        .tc { text-align:center; } .tr { text-align:right; }
+        .badge { padding:.25rem .75rem; border-radius:999px; font-size:.82rem; font-weight:600; white-space:nowrap; }
+        .pass { background:#dcfce7; color:#15803d; } .fail { background:#fee2e2; color:#b91c1c; }
+        .sub-text { color:var(--t); font-size:.93rem; }
+        .pill { display:inline-block; min-width:38px; padding:.2rem .55rem; border-radius:6px; font-weight:600; background:#eff6ff; color:var(--pd); }
+        .del { background:#fee2e2; color:#dc2626; border:none; padding:.35rem .75rem; border-radius:6px; cursor:pointer; font-size:.85rem; }
+        .del:hover { background:#fecaca; }
+        pre { background:var(--s); color:#e2e8f0; padding:1.5rem; border-radius:10px; overflow-x:auto; font:14.4px/1.6 Consolas,Monaco,monospace; }
+        .doc { line-height:1.8; } .doc h2 { border-bottom:1px solid var(--bd); padding-bottom:.65rem; margin-bottom:1rem; }
+        .doc h3 { margin:1.4rem 0 .5rem; color:var(--pd); } .doc ul { margin:0 0 1rem 1.5rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ระบบจัดการคะแนนนักเรียน (Student Grade Management System)</h1>
+    <p>รองรับ 9 รายวิชา | สัดส่วนคะแนน 50 : 20 : 30 (รวม 100 คะแนน)</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <div id="dd-app" class="dropdown">
+            <button id="b-app" class="tab-btn active" onclick="event.stopPropagation();closeAllSelects();$('dd-app').classList.toggle('open')">
+                <span>ทดลองใช้งานโปรแกรม</span>
+                <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="dropdown-menu">
+                <button id="s-add" class="dropdown-item active-sub" onclick="tab('add',1)">เพิ่มข้อมูลและคำนวณเกรด</button>
+                <button id="s-tbl" class="dropdown-item" onclick="tab('tbl',1)">ตารางสรุปผลการเรียน</button>
+            </div>
+        </div>
+        <button id="b-py" class="tab-btn" onclick="tab('py')">ซอร์สโค้ดภาษา Python (.py)</button>
+        <button id="b-doc" class="tab-btn" onclick="tab('doc')">หลักการทำงานและประโยชน์</button>
+    </div>
+
+    <div id="t-add" class="tab-content active">
+        <div class="card">
+            <div class="th-bar">
+                <h2>เพิ่มข้อมูลและคำนวณเกรด</h2>
+                <button type="button" class="btn btn-o btn-sm" onclick="tab('tbl',1)">ไปที่ตารางสรุปผลการเรียน →</button>
+            </div>
+            <div id="a-err" class="alert err"></div>
+            <form id="form">
+                <div class="form-grid">
+                    <div class="fg span-3">
+                        <label>รายวิชา *</label>
+                        <input type="hidden" id="subject">
+                        <div class="cselect" id="cs-subject">
+                            <button type="button" class="cselect-btn" onclick="event.stopPropagation();toggleCS('cs-subject')">
+                                <span id="cs-subject-label"></span>
+                                <svg class="sel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <div class="cselect-menu" id="cs-subject-menu"></div>
+                        </div>
+                    </div>
+                    <div class="fg"><label>รหัสนักเรียน *</label><input id="id" placeholder="เช่น 67001"></div>
+                    <div class="fg span-2"><label>ชื่อ-นามสกุล *</label><input id="name" placeholder="เช่น เด็กชายรักเรียน ไพธอน"></div>
+                    <div class="fg"><label>คะแนนเก็บ / ปฏิบัติการ (เต็ม 50) *</label><input type="number" id="w" step="0.5" placeholder="0 - 50"></div>
+                    <div class="fg"><label>คะแนนสอบกลางภาค (เต็ม 20) *</label><input type="number" id="m" step="0.5" placeholder="0 - 20"></div>
+                    <div class="fg"><label>คะแนนสอบปลายภาค (เต็ม 30) *</label><input type="number" id="f" step="0.5" placeholder="0 - 30"></div>
+                </div>
+                <button type="submit" class="btn btn-p">บันทึกข้อมูลและดูตารางสรุปผล</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="t-tbl" class="tab-content">
+        <div id="a-ok" class="alert ok"></div>
+        <div class="card">
+            <div class="th-bar">
+                <h2>ตารางสรุปผลการเรียน</h2>
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+                    <input type="hidden" id="filter-sub" value="ALL">
+                    <div class="cselect filter-cs" id="cs-filter">
+                        <button type="button" class="cselect-btn" onclick="event.stopPropagation();toggleCS('cs-filter')">
+                            <span id="cs-filter-label">แสดงทุกรายวิชา</span>
+                            <svg class="sel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="cselect-menu" id="cs-filter-menu"></div>
+                    </div>
+                    <input id="q" class="search" placeholder="ค้นหารหัส หรือ ชื่อ..." onkeyup="render()">
+                    <button class="btn btn-p btn-sm" onclick="tab('add',1)">+ เพิ่มข้อมูลใหม่</button>
+                    <button class="btn btn-o btn-sm" onclick="dlCSV()">ดาวน์โหลด CSV</button>
+                </div>
+            </div>
+            <div style="overflow-x:auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รหัส</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>รายวิชา</th>
+                            <th class="tr">เก็บ (50)</th>
+                            <th class="tr">กลาง (20)</th>
+                            <th class="tr">ปลาย (30)</th>
+                            <th class="tr">รวม (100)</th>
+                            <th class="tc">เกรด</th>
+                            <th class="tc">สถานะ</th>
+                            <th class="tc">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="t-py" class="tab-content">
+        <div class="card">
+            <div class="th-bar">
+                <h2>ซอร์สโค้ดภาษา Python (grade_manager.py)</h2>
+                <button class="btn btn-p btn-sm" onclick="dl('grade_manager.py',$('py-code').textContent,'text/x-python')">ดาวน์โหลดไฟล์ .py</button>
+            </div>
+            <pre id="py-code"># ==============================================================================
+# โปรแกรมจัดการคะแนนนักเรียน (Student Grade Management System)
+# รองรับ 9 รายวิชา | เกณฑ์คะแนน: เก็บ (50) + กลางภาค (20) + ปลายภาค (30) = 100
+# ==============================================================================
+
+SUBJECTS = [
+    "การเขียนโปรแกรมด้วยภาษาไพธอน",
+    "ระบบเครือข่ายสำหรับงาน IoT",
+    "พลังงานทดแทนสำหรับ IoT",
+    "วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร",
+    "การพัฒนาเว็บแอปพลิเคชัน",
+    "ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ",
+    "ภาวะผู้นำและการทำงานเป็นทีม",
+    "การวิเคราะห์และออกแบบระบบ",
+    "ระบบปัญญาประดิษฐ์เบื้องต้น"
+]
+
+students = []
+
+def select_subject():
+    print("\n--- เลือกรายวิชา ---")
+    for i, sub in enumerate(SUBJECTS, 1):
+        print(f"{i}. {sub}")
+    while True:
+        try:
+            idx = int(input(f"เลือกรายวิชา (1-{len(SUBJECTS)}): "))
+            if 1 &lt;= idx &lt;= len(SUBJECTS):
+                return SUBJECTS[idx - 1]
+            print(f"[แจ้งเตือน] กรุณาเลือกหมายเลข 1 ถึง {len(SUBJECTS)}")
+        except ValueError:
+            print("[แจ้งเตือน] กรุณากรอกเป็นตัวเลขเท่านั้น")
+
+def get_valid_score(prompt, max_score):
+    while True:
+        try:
+            score = float(input(prompt))
+            if 0 &lt;= score &lt;= max_score: return score
+            print(f"[แจ้งเตือน] คะแนนต้องอยู่ระหว่าง 0 ถึง {max_score} เท่านั้น")
+        except ValueError:
+            print("[แจ้งเตือน] กรุณากรอกเป็นตัวเลขเท่านั้น")
+
+def calculate_grade(total):
+    for limit, grade in [(80,"4"),(75,"3.5"),(70,"3"),(65,"2.5"),(60,"2"),(55,"1.5"),(50,"1")]:
+        if total &gt;= limit: return grade
+    return "0"
+
+def add_student():
+    print("\n--- เพิ่มข้อมูลและคำนวณเกรด ---")
+    subject = select_subject()
+    while True:
+        sid = input("รหัสนักเรียน: ").strip()
+        if not sid:
+            print("[แจ้งเตือน] กรุณากรอกรหัสนักเรียน")
+        elif any(s["id"] == sid and s["subject"] == subject for s in students):
+            print("[แจ้งเตือน] รหัสนักเรียนนี้มีคะแนนในรายวิชานี้แล้ว")
+        else:
+            break
+    while True:
+        name = input("ชื่อ-นามสกุล: ").strip()
+        if name: break
+        print("[แจ้งเตือน] กรุณากรอกชื่อ-นามสกุล")
+
+    w = get_valid_score("คะแนนเก็บ/ปฏิบัติการ (เต็ม 50): ", 50)
+    m = get_valid_score("คะแนนสอบกลางภาค (เต็ม 20): ", 20)
+    f = get_valid_score("คะแนนสอบปลายภาค (เต็ม 30): ", 30)
+    total = w + m + f
+    grade = calculate_grade(total)
+    students.append({
+        "id": sid, "name": name, "subject": subject,
+        "w": w, "m": m, "f": f, "total": total,
+        "grade": grade, "status": "ผ่าน" if total &gt;= 50 else "ไม่ผ่าน"
+    })
+    print(f"[สำเร็จ] บันทึก {name} วิชา {subject} เรียบร้อย (รวม {total:.1f} | เกรด {grade})")
+
+def show_all_students():
+    print("\n" + "="*105 + "\nตารางสรุปผลการเรียน\n" + "="*105)
+    if not students:
+        return print("ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน\n" + "="*105)
+    print(f"{'รหัส':&lt;10} {'ชื่อ-นามสกุล':&lt;20} {'รายวิชา':&lt;28} {'เก็บ':&gt;5} {'กลาง':&gt;5} {'ปลาย':&gt;5} {'รวม':&gt;6} {'เกรด':&gt;5} {'สถานะ':&lt;8}\n" + "-"*105)
+    for s in students:
+        sub_short = (s['subject'][:25] + "..") if len(s['subject']) &gt; 27 else s['subject']
+        print(f"{s['id']:&lt;10} {s['name']:&lt;20} {sub_short:&lt;28} {s['w']:&gt;5.1f} {s['m']:&gt;5.1f} {s['f']:&gt;5.1f} {s['total']:&gt;6.1f} {s['grade']:&gt;5} {s['status']:&lt;8}")
+    print("="*105)
+
+if __name__ == "__main__":
+    while True:
+        c = input("\n1. เพิ่มข้อมูลและคำนวณเกรด | 2. ตารางสรุปผลการเรียน | 3. ออกจากโปรแกรม\nเลือกเมนู (1-3): ").strip()
+        if c == "1": add_student()
+        elif c == "2": show_all_students()
+        elif c == "3": break
+        else: print("[แจ้งเตือน] กรุณาเลือก 1-3")</pre>
+        </div>
+    </div>
+
+    <div id="t-doc" class="tab-content">
+        <div class="card doc">
+            <h2>คำอธิบายหลักการทำงานและประโยชน์ของโปรแกรม</h2>
+            <h3>รายวิชาที่รองรับในระบบ (9 รายวิชา)</h3>
+            <ul>
+                <li>การเขียนโปรแกรมด้วยภาษาไพธอน</li>
+                <li>ระบบเครือข่ายสำหรับงาน IoT</li>
+                <li>พลังงานทดแทนสำหรับ IoT</li>
+                <li>วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร</li>
+                <li>การพัฒนาเว็บแอปพลิเคชัน</li>
+                <li>ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ</li>
+                <li>ภาวะผู้นำและการทำงานเป็นทีม</li>
+                <li>การวิเคราะห์และออกแบบระบบ</li>
+                <li>ระบบปัญญาประดิษฐ์เบื้องต้น</li>
+            </ul>
+            <h3>โครงสร้างคะแนนและหลักการทำงาน</h3>
+            <ul>
+                <li><strong>การรับข้อมูล (Input):</strong> เลือกรายวิชา กรอกรหัสนักเรียน ชื่อ-นามสกุล และคะแนน 3 ส่วน (เก็บ 50 / กลางภาค 20 / ปลายภาค 30)</li>
+                <li><strong>การตรวจสอบความถูกต้อง (Data Validation):</strong> ตรวจสอบค่าว่าง ช่วงคะแนน และป้องกันการบันทึกข้อมูล <strong>รหัสนักเรียนซ้ำในรายวิชาเดียวกัน</strong> (นักเรียนคนเดียวกันสามารถมีคะแนนได้หลายรายวิชา)</li>
+                <li><strong>การประมวลผลและตัดเกรด:</strong> คำนวณคะแนนรวม ตัดเกรด 8 ระดับ (4, 3.5, 3, 2.5, 2, 1.5, 1, 0) และประเมินสถานะผ่าน/ไม่ผ่าน (เกณฑ์ 50 คะแนน)</li>
+                <li><strong>การกรองข้อมูลและส่งออก:</strong> สามารถกรองตารางตามรายวิชา ค้นหาจากรหัสหรือชื่อ และส่งออกเป็นไฟล์ CSV ไปใช้งานต่อใน Excel ได้ทันที</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SUBJECTS = [
+        "การเขียนโปรแกรมด้วยภาษาไพธอน",
+        "ระบบเครือข่ายสำหรับงาน IoT",
+        "พลังงานทดแทนสำหรับ IoT",
+        "วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร",
+        "การพัฒนาเว็บแอปพลิเคชัน",
+        "ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ",
+        "ภาวะผู้นำและการทำงานเป็นทีม",
+        "การวิเคราะห์และออกแบบระบบ",
+        "ระบบปัญญาประดิษฐ์เบื้องต้น"
+    ];
+
+    const $ = id => document.getElementById(id);
+    let data = [];
+    let nextUid = 1;
+
+    function closeAllSelects(exceptId) {
+        document.querySelectorAll('.cselect').forEach(el => {
+            if (el.id !== exceptId) el.classList.remove('open');
+        });
+    }
+
+    function toggleCS(id) {
+        $('dd-app').classList.remove('open');
+        closeAllSelects(id);
+        $(id).classList.toggle('open');
+    }
+
+    function buildCS(wrapId, inputId, labelId, menuId, items, defaultVal, onChange) {
+        const menu = $(menuId);
+        const setVal = (val, text) => {
+            $(inputId).value = val;
+            $(labelId).textContent = text;
+            menu.querySelectorAll('.cselect-item').forEach(b => {
+                b.classList.toggle('selected', b.dataset.val === val);
+            });
+            $(wrapId).classList.remove('open');
+            if (onChange) onChange(val);
+        };
+        menu.innerHTML = items.map(it =>
+            `<button type="button" class="cselect-item" data-val="${it.value.replace(/"/g, '&quot;')}">${it.label}</button>`
+        ).join('');
+        menu.querySelectorAll('.cselect-item').forEach(btn => {
+            btn.onclick = e => {
+                e.stopPropagation();
+                setVal(btn.dataset.val, btn.textContent);
+            };
+        });
+        const def = items.find(i => i.value === defaultVal) || items[0];
+        setVal(def.value, def.label);
+    }
+
+    buildCS('cs-subject', 'subject', 'cs-subject-label', 'cs-subject-menu',
+        SUBJECTS.map(s => ({ value: s, label: s })), SUBJECTS[0]);
+
+    buildCS('cs-filter', 'filter-sub', 'cs-filter-label', 'cs-filter-menu',
+        [{ value: 'ALL', label: 'แสดงทุกรายวิชา' }, ...SUBJECTS.map(s => ({ value: s, label: s }))],
+        'ALL', () => render());
+
+    window.onclick = () => {
+        $('dd-app').classList.remove('open');
+        closeAllSelects();
+    };
+
+    function tab(name, isSub) {
+        $('dd-app').classList.remove('open');
+        closeAllSelects();
+        document.querySelectorAll('.tab-content,.tab-btn,.dropdown-item').forEach(e => e.classList.remove('active','active-sub'));
+        $('t-' + name).classList.add('active');
+        if (isSub) {
+            $('b-app').classList.add('active');
+            $('s-' + name).classList.add('active-sub');
+            if (name === 'tbl') render();
+        } else $('b-' + name).classList.add('active');
+    }
+
+    const grade = t => ([[80,'4'],[75,'3.5'],[70,'3'],[65,'2.5'],[60,'2'],[55,'1.5'],[50,'1']].find(x => t >= x[0]) || [0,'0'])[1];
+    const msg = (id, txt) => { const el = $(id); el.textContent = txt; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 4000); };
+
+    $('form').onsubmit = e => {
+        e.preventDefault();
+        const subject = $('subject').value;
+        const id = $('id').value.trim(), name = $('name').value.trim();
+        const w = +$('w').value, m = +$('m').value, f = +$('f').value;
+        if (!id || !name) return msg('a-err', 'กรุณากรอกรหัสนักเรียนและชื่อ-นามสกุลให้ครบถ้วน');
+        if (data.some(s => s.id === id && s.subject === subject)) return msg('a-err', `รหัสนักเรียน "${id}" มีคะแนนในวิชา "${subject}" อยู่แล้ว`);
+        if ($('w').value === '' || w < 0 || w > 50) return msg('a-err', 'คะแนนเก็บต้องอยู่ระหว่าง 0 - 50 คะแนน');
+        if ($('m').value === '' || m < 0 || m > 20) return msg('a-err', 'คะแนนกลางภาคต้องอยู่ระหว่าง 0 - 20 คะแนน');
+        if ($('f').value === '' || f < 0 || f > 30) return msg('a-err', 'คะแนนปลายภาคต้องอยู่ระหว่าง 0 - 30 คะแนน');
+        data.push({ uid: nextUid++, subject, id, name, w, m, f });
+        $('id').value = '';
+        $('name').value = '';
+        $('w').value = '';
+        $('m').value = '';
+        $('f').value = '';
+        tab('tbl', 1);
+        msg('a-ok', `บันทึกข้อมูลของ "${name}" วิชา ${subject} เรียบร้อยแล้ว`);
+    };
+
+    function delItem(uid) {
+        data = data.filter(x => x.uid !== uid);
+        render();
+    }
+
+    function render() {
+        const kw = $('q').value.toLowerCase();
+        const subFilter = $('filter-sub').value;
+        const list = data.filter(s =>
+            (subFilter === 'ALL' || s.subject === subFilter) &&
+            (s.id.toLowerCase().includes(kw) || s.name.toLowerCase().includes(kw) || s.subject.toLowerCase().includes(kw))
+        );
+        $('tbody').innerHTML = list.length ? list.map(s => {
+            const t = s.w + s.m + s.f, ok = t >= 50;
+            return `<tr>
+                <td><strong>${s.id}</strong></td>
+                <td>${s.name}</td>
+                <td><span class="sub-text">${s.subject}</span></td>
+                <td class="tr">${s.w.toFixed(1)}</td>
+                <td class="tr">${s.m.toFixed(1)}</td>
+                <td class="tr">${s.f.toFixed(1)}</td>
+                <td class="tr"><strong>${t.toFixed(1)}</strong></td>
+                <td class="tc"><span class="pill">${grade(t)}</span></td>
+                <td class="tc"><span class="badge ${ok?'pass':'fail'}">${ok?'ผ่าน':'ไม่ผ่าน'}</span></td>
+                <td class="tc"><button class="del" onclick="delItem(${s.uid})">ลบ</button></td>
+            </tr>`;
+        }).join('') : `<tr class="empty"><td colspan="10">${data.length ? 'ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา' : 'ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน'}</td></tr>`;
+    }
+
+    const dl = (fn, content, type) => Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' })), download: fn }).click();
+    function dlCSV() {
+        if (!data.length) return alert('ยังไม่มีข้อมูลในตารางสำหรับส่งออกไฟล์ CSV');
+        dl('student_grades.csv', '\uFEFFรหัสนักเรียน,ชื่อ-นามสกุล,รายวิชา,คะแนนเก็บ(50),กลางภาค(20),ปลายภาค(30),คะแนนรวม(100),เกรด,สถานะ\n' + data.map(s => { const t = s.w + s.m + s.f; return `${s.id},"${s.name}","${s.subject}",${s.w},${s.m},${s.f},${t},${grade(t)},${t>=50?'ผ่าน':'ไม่ผ่าน'}`; }).join('\n'), 'text/csv');
+    }
+    render();
+</script>
+</body>
+</html>
