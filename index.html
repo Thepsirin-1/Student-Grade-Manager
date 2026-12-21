@@ -38,19 +38,57 @@
         @media(max-width:768px) { .form-grid { grid-template-columns:1fr; gap:1rem; } .span-2, .span-3 { grid-column:span 1; } }
 
         .fg label { display:block; font-size:.92rem; font-weight:500; margin-bottom:.4rem; }
-        .fg input, .fg select, .search, .filter-sel { padding:.75rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.95rem; width:100%; background:#fff; color:var(--t); }
-        .fg input:focus, .fg select:focus, .search:focus, .filter-sel:focus { outline:none; border-color:var(--p); }
-        .search { padding:.5rem .9rem; font-size:.9rem; width:220px; }
 
-        /* กรอบครอบ Select พร้อมลูกศรชี้ขึ้น-ลง และระยะห่างเท่ากับช่องรหัส/ชื่อ */
+        /* ช่องกรอกข้อมูล รหัสนักเรียน ชื่อ-นามสกุล คะแนน */
+        .fg input {
+            padding:.75rem .95rem;
+            border:1px solid var(--bd);
+            border-radius:8px;
+            font-size:.95rem;
+            line-height:1.4;
+            width:100%;
+            background:#fff;
+            color:var(--t);
+        }
+        .fg input:focus, .search:focus, .filter-sel:focus, .select-wrap select:focus { outline:none; border-color:var(--p); }
+
+        /* ช่องค้นหาในตาราง */
+        .search { padding:.5rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.9rem; width:220px; background:#fff; color:var(--t); }
+
+        /* กรอบครอบ Select รายวิชา — ปรับระยะห่างข้อความกับกรอบซ้าย-บน-ล่าง ให้เท่ากับช่องรหัสนักเรียน/ชื่อ-นามสกุล เป๊ะๆ */
         .select-wrap { position:relative; width:100%; }
-        .select-wrap select { appearance:none; -webkit-appearance:none; -moz-appearance:none; padding:.75rem 2.5rem .75rem .95rem; cursor:pointer; }
-        .select-wrap .sel-arrow { position:absolute; right:.95rem; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--m); pointer-events:none; transition:transform .22s ease, color .2s ease; }
+        .select-wrap select {
+            appearance:none;
+            -webkit-appearance:none;
+            -moz-appearance:none;
+            width:100%;
+            border:1px solid var(--bd);
+            border-radius:8px;
+            background:#fff;
+            color:var(--t);
+            font-size:.95rem;
+            line-height:1.4;
+            padding:.75rem 2.6rem .75rem .95rem;
+            text-indent:0;
+            cursor:pointer;
+        }
+        .select-wrap .sel-arrow {
+            position:absolute;
+            right:.95rem;
+            top:50%;
+            transform:translateY(-50%);
+            width:18px;
+            height:18px;
+            color:var(--m);
+            pointer-events:none;
+            transition:transform .22s ease, color .2s ease;
+        }
         .select-wrap.open .sel-arrow { transform:translateY(-50%) rotate(180deg); color:var(--p); }
 
+        /* ตัวกรองรายวิชาในหน้าตาราง — ใช้ระยะห่างซ้าย .95rem เท่ากัน */
         .filter-wrap { width:260px; }
-        .filter-wrap select.filter-sel { padding:.5rem 2.5rem .5rem .9rem; font-size:.9rem; }
-        .filter-wrap .sel-arrow { right:.9rem; }
+        .filter-wrap select.filter-sel { padding:.5rem 2.5rem .5rem .95rem; font-size:.9rem; line-height:1.4; }
+        .filter-wrap .sel-arrow { right:.95rem; }
 
         .btn { padding:.8rem 1.2rem; border:none; border-radius:8px; font-size:.95rem; font-weight:500; cursor:pointer; transition:.2s; width:100%; }
         .btn-p { background:var(--p); color:#fff; }
