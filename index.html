@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบจัดการคะแนนนักเรียน - วิชาการเขียนโปรแกรมด้วยภาษาไพธอน</title>
+    <title>ระบบจัดการคะแนนนักเรียน - แผนกวิชาเทคโนโลยีสารสนเทศ/IoT</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root { --p:#2563eb; --pd:#1d4ed8; --s:#0f172a; --bg:#f8fafc; --t:#1e293b; --m:#64748b; --bd:#e2e8f0; }
@@ -20,7 +20,6 @@
         .tab-btn:hover { background:#e2e8f0; color:var(--t); }
         .tab-btn.active { background:var(--p); color:#fff; }
 
-        /* ลูกศร Drop-down ขนาดใหญ่ ชี้ลงเมื่อปิด และหมุนชี้ขึ้นเมื่อเปิด */
         .arrow { width:18px; height:18px; transition:transform .22s ease; flex-shrink:0; }
         .dropdown.open .arrow { transform:rotate(180deg); }
 
@@ -35,12 +34,14 @@
 
         .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; margin-bottom:1.25rem; }
         .span-2 { grid-column:span 2; }
-        @media(max-width:768px) { .form-grid { grid-template-columns:1fr; gap:1rem; } .span-2 { grid-column:span 1; } }
+        .span-3 { grid-column:span 3; }
+        @media(max-width:768px) { .form-grid { grid-template-columns:1fr; gap:1rem; } .span-2, .span-3 { grid-column:span 1; } }
 
         .fg label { display:block; font-size:.92rem; font-weight:500; margin-bottom:.4rem; }
-        .fg input, .search { padding:.75rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.95rem; width:100%; }
-        .fg input:focus { outline:none; border-color:var(--p); }
-        .search { padding:.5rem .9rem; font-size:.9rem; width:280px; }
+        .fg input, .fg select, .search, .filter-sel { padding:.75rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.95rem; width:100%; background:#fff; color:var(--t); }
+        .fg input:focus, .fg select:focus, .search:focus, .filter-sel:focus { outline:none; border-color:var(--p); }
+        .search { padding:.5rem .9rem; font-size:.9rem; width:220px; }
+        .filter-sel { padding:.5rem .9rem; font-size:.9rem; width:240px; }
         .btn { padding:.8rem 1.2rem; border:none; border-radius:8px; font-size:.95rem; font-weight:500; cursor:pointer; transition:.2s; width:100%; }
         .btn-p { background:var(--p); color:#fff; }
         .btn-p:hover { background:var(--pd); }
@@ -51,15 +52,16 @@
         .err { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
         .ok { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
         .th-bar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
-        table { width:100%; border-collapse:collapse; font-size:.95rem; }
-        th, td { padding:.9rem .85rem; text-align:left; border-bottom:1px solid var(--bd); }
-        th { background:var(--bg); font-weight:600; color:var(--s); }
+        table { width:100%; border-collapse:collapse; font-size:.93rem; }
+        th, td { padding:.85rem .75rem; text-align:left; border-bottom:1px solid var(--bd); }
+        th { background:var(--bg); font-weight:600; color:var(--s); white-space:nowrap; }
         tbody tr:nth-child(even) { background:var(--bg); }
         tbody tr:hover { background:#eff6ff; }
         .empty td { text-align:center; color:var(--m); padding:3rem 1rem; background:#fff!important; }
         .tc { text-align:center; } .tr { text-align:right; }
-        .badge { padding:.25rem .75rem; border-radius:999px; font-size:.82rem; font-weight:600; }
+        .badge { padding:.25rem .75rem; border-radius:999px; font-size:.82rem; font-weight:600; white-space:nowrap; }
         .pass { background:#dcfce7; color:#15803d; } .fail { background:#fee2e2; color:#b91c1c; }
+        .sub-badge { display:inline-block; padding:.2rem .55rem; border-radius:6px; font-size:.82rem; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
         .pill { display:inline-block; min-width:38px; padding:.2rem .55rem; border-radius:6px; font-weight:600; background:#eff6ff; color:var(--pd); }
         .del { background:#fee2e2; color:#dc2626; border:none; padding:.35rem .75rem; border-radius:6px; cursor:pointer; font-size:.85rem; }
         .del:hover { background:#fecaca; }
@@ -72,7 +74,7 @@
 
 <header>
     <h1>ระบบจัดการคะแนนนักเรียน (Student Grade Management System)</h1>
-    <p>รายวิชา : การเขียนโปรแกรมด้วยภาษาไพธอน (Python Programming) | สัดส่วนคะแนน 50 : 20 : 30</p>
+    <p>รองรับ 9 รายวิชา | สัดส่วนคะแนน 50 : 20 : 30 (รวม 100 คะแนน)</p>
 </header>
 
 <div class="container">
@@ -102,6 +104,10 @@
             <div id="a-err" class="alert err"></div>
             <form id="form">
                 <div class="form-grid">
+                    <div class="fg span-3">
+                        <label>รายวิชา *</label>
+                        <select id="subject"></select>
+                    </div>
                     <div class="fg"><label>รหัสนักเรียน *</label><input id="id" placeholder="เช่น 67001"></div>
                     <div class="fg span-2"><label>ชื่อ-นามสกุล *</label><input id="name" placeholder="เช่น เด็กชายรักเรียน ไพธอน"></div>
                     <div class="fg"><label>คะแนนเก็บ / ปฏิบัติการ (เต็ม 50) *</label><input type="number" id="w" step="0.5" placeholder="0 - 50"></div>
@@ -118,7 +124,10 @@
         <div class="card">
             <div class="th-bar">
                 <h2>ตารางสรุปผลการเรียน</h2>
-                <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+                    <select id="filter-sub" class="filter-sel" onchange="render()">
+                        <option value="ALL">แสดงทุกรายวิชา</option>
+                    </select>
                     <input id="q" class="search" placeholder="ค้นหารหัส หรือ ชื่อ..." onkeyup="render()">
                     <button class="btn btn-p btn-sm" onclick="tab('add',1)">+ เพิ่มข้อมูลใหม่</button>
                     <button class="btn btn-o btn-sm" onclick="dlCSV()">ดาวน์โหลด CSV</button>
@@ -126,7 +135,20 @@
             </div>
             <div style="overflow-x:auto">
                 <table>
-                    <thead><tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th class="tr">เก็บ (50)</th><th class="tr">กลาง (20)</th><th class="tr">ปลาย (30)</th><th class="tr">รวม (100)</th><th class="tc">เกรด</th><th class="tc">สถานะ</th><th class="tc">จัดการ</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>รหัส</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>รายวิชา</th>
+                            <th class="tr">เก็บ (50)</th>
+                            <th class="tr">กลาง (20)</th>
+                            <th class="tr">ปลาย (30)</th>
+                            <th class="tr">รวม (100)</th>
+                            <th class="tc">เกรด</th>
+                            <th class="tc">สถานะ</th>
+                            <th class="tc">จัดการ</th>
+                        </tr>
+                    </thead>
                     <tbody id="tbody"></tbody>
                 </table>
             </div>
@@ -141,11 +163,35 @@
             </div>
             <pre id="py-code"># ==============================================================================
 # โปรแกรมจัดการคะแนนนักเรียน (Student Grade Management System)
-# รายวิชา: การเขียนโปรแกรมด้วยภาษาไพธอน (Python Programming)
-# เกณฑ์การให้คะแนน: คะแนนเก็บ (50) + สอบกลางภาค (20) + สอบปลายภาค (30) = 100 คะแนน
+# รองรับ 9 รายวิชา | เกณฑ์คะแนน: เก็บ (50) + กลางภาค (20) + ปลายภาค (30) = 100
 # ==============================================================================
 
+SUBJECTS = [
+    "การเขียนโปรแกรมด้วยภาษาไพธอน",
+    "ระบบเครือข่ายสำหรับงาน IoT",
+    "พลังงานทดแทนสำหรับ IoT",
+    "วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร",
+    "การพัฒนาเว็บแอปพลิเคชัน",
+    "ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ",
+    "ภาวะผู้นำและการทำงานเป็นทีม",
+    "การวิเคราะห์และออกแบบระบบ",
+    "ระบบปัญญาประดิษฐ์เบื้องต้น"
+]
+
 students = []
+
+def select_subject():
+    print("\n--- เลือกรายวิชา ---")
+    for i, sub in enumerate(SUBJECTS, 1):
+        print(f"{i}. {sub}")
+    while True:
+        try:
+            idx = int(input(f"เลือกรายวิชา (1-{len(SUBJECTS)}): "))
+            if 1 &lt;= idx &lt;= len(SUBJECTS):
+                return SUBJECTS[idx - 1]
+            print(f"[แจ้งเตือน] กรุณาเลือกหมายเลข 1 ถึง {len(SUBJECTS)}")
+        except ValueError:
+            print("[แจ้งเตือน] กรุณากรอกเป็นตัวเลขเท่านั้น")
 
 def get_valid_score(prompt, max_score):
     while True:
@@ -163,11 +209,15 @@ def calculate_grade(total):
 
 def add_student():
     print("\n--- เพิ่มข้อมูลและคำนวณเกรด ---")
+    subject = select_subject()
     while True:
         sid = input("รหัสนักเรียน: ").strip()
-        if not sid: print("[แจ้งเตือน] กรุณากรอกรหัสนักเรียน")
-        elif any(s["id"] == sid for s in students): print("[แจ้งเตือน] รหัสนักเรียนนี้ซ้ำกับในระบบ")
-        else: break
+        if not sid:
+            print("[แจ้งเตือน] กรุณากรอกรหัสนักเรียน")
+        elif any(s["id"] == sid and s["subject"] == subject for s in students):
+            print("[แจ้งเตือน] รหัสนักเรียนนี้มีคะแนนในรายวิชานี้แล้ว")
+        else:
+            break
     while True:
         name = input("ชื่อ-นามสกุล: ").strip()
         if name: break
@@ -178,16 +228,22 @@ def add_student():
     f = get_valid_score("คะแนนสอบปลายภาค (เต็ม 30): ", 30)
     total = w + m + f
     grade = calculate_grade(total)
-    students.append({"id":sid,"name":name,"w":w,"m":m,"f":f,"total":total,"grade":grade,"status":"ผ่าน" if total&gt;=50 else "ไม่ผ่าน"})
-    print(f"[สำเร็จ] บันทึกข้อมูล {name} เรียบร้อย (รวม {total:.1f} คะแนน | เกรด {grade})")
+    students.append({
+        "id": sid, "name": name, "subject": subject,
+        "w": w, "m": m, "f": f, "total": total,
+        "grade": grade, "status": "ผ่าน" if total &gt;= 50 else "ไม่ผ่าน"
+    })
+    print(f"[สำเร็จ] บันทึก {name} วิชา {subject} เรียบร้อย (รวม {total:.1f} | เกรด {grade})")
 
 def show_all_students():
-    print("\n" + "="*85 + "\nตารางสรุปผลการเรียน รายวิชา: การเขียนโปรแกรมด้วยภาษาไพธอน\n" + "="*85)
-    if not students: return print("ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน\n" + "="*85)
-    print(f"{'รหัส':&lt;10} {'ชื่อ-นามสกุล':&lt;22} {'เก็บ':&gt;6} {'กลาง':&gt;6} {'ปลาย':&gt;6} {'รวม':&gt;7} {'เกรด':&gt;6} {'สถานะ':&lt;10}\n" + "-"*85)
+    print("\n" + "="*105 + "\nตารางสรุปผลการเรียน\n" + "="*105)
+    if not students:
+        return print("ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน\n" + "="*105)
+    print(f"{'รหัส':&lt;10} {'ชื่อ-นามสกุล':&lt;20} {'รายวิชา':&lt;28} {'เก็บ':&gt;5} {'กลาง':&gt;5} {'ปลาย':&gt;5} {'รวม':&gt;6} {'เกรด':&gt;5} {'สถานะ':&lt;8}\n" + "-"*105)
     for s in students:
-        print(f"{s['id']:&lt;10} {s['name']:&lt;22} {s['w']:&gt;6.1f} {s['m']:&gt;6.1f} {s['f']:&gt;6.1f} {s['total']:&gt;7.1f} {s['grade']:&gt;6} {s['status']:&lt;10}")
-    print("="*85)
+        sub_short = (s['subject'][:25] + "..") if len(s['subject']) &gt; 27 else s['subject']
+        print(f"{s['id']:&lt;10} {s['name']:&lt;20} {sub_short:&lt;28} {s['w']:&gt;5.1f} {s['m']:&gt;5.1f} {s['f']:&gt;5.1f} {s['total']:&gt;6.1f} {s['grade']:&gt;5} {s['status']:&lt;8}")
+    print("="*105)
 
 if __name__ == "__main__":
     while True:
@@ -202,28 +258,52 @@ if __name__ == "__main__":
     <div id="t-doc" class="tab-content">
         <div class="card doc">
             <h2>คำอธิบายหลักการทำงานและประโยชน์ของโปรแกรม</h2>
-            <h3>สถานการณ์จำลองและโครงสร้างคะแนน</h3>
-            <p>จำลองการเก็บคะแนนรายวิชา <strong>การเขียนโปรแกรมด้วยภาษาไพธอน (Python Programming)</strong> คะแนนเต็ม 100 คะแนน แบ่งเป็น คะแนนเก็บ/ปฏิบัติการเขียนโค้ด 50 คะแนน, สอบกลางภาค 20 คะแนน และสอบปลายภาค 30 คะแนน</p>
-            <h3>หลักการทำงานของโปรแกรม</h3>
+            <h3>รายวิชาที่รองรับในระบบ (9 รายวิชา)</h3>
             <ul>
-                <li><strong>การรับข้อมูล (Input):</strong> เริ่มต้นจากหน้าเพิ่มข้อมูลเพื่อรับรหัสนักเรียน ชื่อ-นามสกุล และคะแนนทั้ง 3 ส่วนจากผู้ใช้งาน</li>
-                <li><strong>การตรวจสอบความถูกต้อง (Data Validation):</strong> ตรวจสอบห้ามกรอกค่าว่าง ห้ามรหัสซ้ำ และตรวจสอบช่วงคะแนนให้อยู่ในเกณฑ์ (0-50, 0-20, 0-30) หากกรอกผิดระบบจะแจ้งเตือนทันที</li>
-                <li><strong>การประมวลผลด้วยคำสั่งเงื่อนไข (if-elif-else):</strong> นำคะแนนรวมมาตัดเกรด 8 ระดับ (4, 3.5, 3, 2.5, 2, 1.5, 1, 0) และประเมินสถานะผ่าน/ไม่ผ่าน (เกณฑ์ 50 คะแนน)</li>
-                <li><strong>การใช้คำสั่งวนซ้ำ (Loop) และการจัดการตาราง:</strong> บันทึกข้อมูลส่งไปยังตารางสรุปผลการเรียนอัตโนมัติ พร้อมวนลูปแสดงรายการนักเรียน ค้นหา ลบข้อมูล และส่งออกไฟล์ CSV</li>
+                <li>การเขียนโปรแกรมด้วยภาษาไพธอน</li>
+                <li>ระบบเครือข่ายสำหรับงาน IoT</li>
+                <li>พลังงานทดแทนสำหรับ IoT</li>
+                <li>วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร</li>
+                <li>การพัฒนาเว็บแอปพลิเคชัน</li>
+                <li>ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ</li>
+                <li>ภาวะผู้นำและการทำงานเป็นทีม</li>
+                <li>การวิเคราะห์และออกแบบระบบ</li>
+                <li>ระบบปัญญาประดิษฐ์เบื้องต้น</li>
             </ul>
-            <h3>ประโยชน์ที่ได้รับ</h3>
+            <h3>โครงสร้างคะแนนและหลักการทำงาน</h3>
             <ul>
-                <li>ลดความผิดพลาดในการคำนวณคะแนนและการตัดเกรดด้วยมือ</li>
-                <li>สามารถเพิ่ม ค้นหา และตรวจสอบผลการเรียนรายบุคคลในรูปแบบตารางได้อย่างเป็นระเบียบ</li>
-                <li>สามารถส่งออกข้อมูลจากตารางเป็นไฟล์ CSV เพื่อนำไปใช้งานต่อในโปรแกรม Excel ได้ทันที</li>
+                <li><strong>การรับข้อมูล (Input):</strong> เลือกรายวิชา กรอกรหัสนักเรียน ชื่อ-นามสกุล และคะแนน 3 ส่วน (เก็บ 50 / กลางภาค 20 / ปลายภาค 30)</li>
+                <li><strong>การตรวจสอบความถูกต้อง (Data Validation):</strong> ตรวจสอบค่าว่าง ช่วงคะแนน และป้องกันการบันทึกข้อมูล <strong>รหัสนักเรียนซ้ำในรายวิชาเดียวกัน</strong> (นักเรียนคนเดียวกันสามารถมีคะแนนได้หลายรายวิชา)</li>
+                <li><strong>การประมวลผลและตัดเกรด:</strong> คำนวณคะแนนรวม ตัดเกรด 8 ระดับ (4, 3.5, 3, 2.5, 2, 1.5, 1, 0) และประเมินสถานะผ่าน/ไม่ผ่าน (เกณฑ์ 50 คะแนน)</li>
+                <li><strong>การกรองข้อมูลและส่งออก:</strong> สามารถกรองตารางตามรายวิชา ค้นหาจากรหัสหรือชื่อ และส่งออกเป็นไฟล์ CSV ไปใช้งานต่อใน Excel ได้ทันที</li>
             </ul>
         </div>
     </div>
 </div>
 
 <script>
+    const SUBJECTS = [
+        "การเขียนโปรแกรมด้วยภาษาไพธอน",
+        "ระบบเครือข่ายสำหรับงาน IoT",
+        "พลังงานทดแทนสำหรับ IoT",
+        "วิทยาศาสตร์งานอาชีพไฟฟ้า อิเล็กทรอนิกส์ และการสื่อสาร",
+        "การพัฒนาเว็บแอปพลิเคชัน",
+        "ภาษาอังกฤษสำหรับงานอุตสาหกรรมดิจิทัลและเทคโนโลยีสารสนเทศ",
+        "ภาวะผู้นำและการทำงานเป็นทีม",
+        "การวิเคราะห์และออกแบบระบบ",
+        "ระบบปัญญาประดิษฐ์เบื้องต้น"
+    ];
+
     const $ = id => document.getElementById(id);
     let data = [];
+    let nextUid = 1;
+
+    // เติมรายการวิชาใน Dropdown ฟอร์ม และ Dropdown ตัวกรอง
+    SUBJECTS.forEach(sub => {
+        $('subject').add(new Option(sub, sub));
+        $('filter-sub').add(new Option(sub, sub));
+    });
+
     window.onclick = () => $('dd-app').classList.remove('open');
 
     function tab(name, isSub) {
@@ -242,31 +322,57 @@ if __name__ == "__main__":
 
     $('form').onsubmit = e => {
         e.preventDefault();
-        const id = $('id').value.trim(), name = $('name').value.trim(), w = +$('w').value, m = +$('m').value, f = +$('f').value;
+        const subject = $('subject').value;
+        const id = $('id').value.trim(), name = $('name').value.trim();
+        const w = +$('w').value, m = +$('m').value, f = +$('f').value;
         if (!id || !name) return msg('a-err', 'กรุณากรอกรหัสนักเรียนและชื่อ-นามสกุลให้ครบถ้วน');
-        if (data.some(s => s.id === id)) return msg('a-err', 'รหัสนักเรียนนี้มีอยู่ในระบบแล้ว กรุณาใช้รหัสอื่น');
+        if (data.some(s => s.id === id && s.subject === subject)) return msg('a-err', `รหัสนักเรียน "${id}" มีคะแนนในวิชา "${subject}" อยู่แล้ว`);
         if ($('w').value === '' || w < 0 || w > 50) return msg('a-err', 'คะแนนเก็บต้องอยู่ระหว่าง 0 - 50 คะแนน');
         if ($('m').value === '' || m < 0 || m > 20) return msg('a-err', 'คะแนนกลางภาคต้องอยู่ระหว่าง 0 - 20 คะแนน');
         if ($('f').value === '' || f < 0 || f > 30) return msg('a-err', 'คะแนนปลายภาคต้องอยู่ระหว่าง 0 - 30 คะแนน');
-        data.push({ id, name, w, m, f });
-        e.target.reset();
+        data.push({ uid: nextUid++, subject, id, name, w, m, f });
+        $('id').value = '';
+        $('name').value = '';
+        $('w').value = '';
+        $('m').value = '';
+        $('f').value = '';
         tab('tbl', 1);
-        msg('a-ok', `บันทึกและคำนวณเกรดของ "${name}" เรียบร้อยแล้ว`);
+        msg('a-ok', `บันทึกข้อมูลของ "${name}" วิชา ${subject} เรียบร้อยแล้ว`);
     };
+
+    function delItem(uid) {
+        data = data.filter(x => x.uid !== uid);
+        render();
+    }
 
     function render() {
         const kw = $('q').value.toLowerCase();
-        const list = data.filter(s => s.id.toLowerCase().includes(kw) || s.name.toLowerCase().includes(kw));
+        const subFilter = $('filter-sub').value;
+        const list = data.filter(s =>
+            (subFilter === 'ALL' || s.subject === subFilter) &&
+            (s.id.toLowerCase().includes(kw) || s.name.toLowerCase().includes(kw) || s.subject.toLowerCase().includes(kw))
+        );
         $('tbody').innerHTML = list.length ? list.map(s => {
             const t = s.w + s.m + s.f, ok = t >= 50;
-            return `<tr><td><strong>${s.id}</strong></td><td>${s.name}</td><td class="tr">${s.w.toFixed(1)}</td><td class="tr">${s.m.toFixed(1)}</td><td class="tr">${s.f.toFixed(1)}</td><td class="tr"><strong>${t.toFixed(1)}</strong></td><td class="tc"><span class="pill">${grade(t)}</span></td><td class="tc"><span class="badge ${ok?'pass':'fail'}">${ok?'ผ่าน':'ไม่ผ่าน'}</span></td><td class="tc"><button class="del" onclick="data=data.filter(x=>x.id!=='${s.id}');render()">ลบ</button></td></tr>`;
-        }).join('') : `<tr class="empty"><td colspan="9">${data.length ? `ไม่พบข้อมูลที่ตรงกับ "${kw}"` : 'ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน'}</td></tr>`;
+            return `<tr>
+                <td><strong>${s.id}</strong></td>
+                <td>${s.name}</td>
+                <td><span class="sub-badge">${s.subject}</span></td>
+                <td class="tr">${s.w.toFixed(1)}</td>
+                <td class="tr">${s.m.toFixed(1)}</td>
+                <td class="tr">${s.f.toFixed(1)}</td>
+                <td class="tr"><strong>${t.toFixed(1)}</strong></td>
+                <td class="tc"><span class="pill">${grade(t)}</span></td>
+                <td class="tc"><span class="badge ${ok?'pass':'fail'}">${ok?'ผ่าน':'ไม่ผ่าน'}</span></td>
+                <td class="tc"><button class="del" onclick="delItem(${s.uid})">ลบ</button></td>
+            </tr>`;
+        }).join('') : `<tr class="empty"><td colspan="10">${data.length ? 'ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา' : 'ยังไม่มีข้อมูลนักเรียนในระบบ กรุณาเพิ่มข้อมูลก่อน'}</td></tr>`;
     }
 
     const dl = (fn, content, type) => Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' })), download: fn }).click();
     function dlCSV() {
         if (!data.length) return alert('ยังไม่มีข้อมูลในตารางสำหรับส่งออกไฟล์ CSV');
-        dl('python_subject_grades.csv', '\uFEFFรหัสนักเรียน,ชื่อ-นามสกุล,คะแนนเก็บ(50),กลางภาค(20),ปลายภาค(30),คะแนนรวม(100),เกรด,สถานะ\n' + data.map(s => { const t = s.w + s.m + s.f; return `${s.id},"${s.name}",${s.w},${s.m},${s.f},${t},${grade(t)},${t>=50?'ผ่าน':'ไม่ผ่าน'}`; }).join('\n'), 'text/csv');
+        dl('student_grades.csv', '\uFEFFรหัสนักเรียน,ชื่อ-นามสกุล,รายวิชา,คะแนนเก็บ(50),กลางภาค(20),ปลายภาค(30),คะแนนรวม(100),เกรด,สถานะ\n' + data.map(s => { const t = s.w + s.m + s.f; return `${s.id},"${s.name}","${s.subject}",${s.w},${s.m},${s.f},${t},${grade(t)},${t>=50?'ผ่าน':'ไม่ผ่าน'}`; }).join('\n'), 'text/csv');
     }
     render();
 </script>
