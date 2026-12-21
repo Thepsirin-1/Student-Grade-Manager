@@ -41,7 +41,17 @@
         .fg input, .fg select, .search, .filter-sel { padding:.75rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.95rem; width:100%; background:#fff; color:var(--t); }
         .fg input:focus, .fg select:focus, .search:focus, .filter-sel:focus { outline:none; border-color:var(--p); }
         .search { padding:.5rem .9rem; font-size:.9rem; width:220px; }
-        .filter-sel { padding:.5rem .9rem; font-size:.9rem; width:240px; }
+
+        /* กรอบครอบ Select พร้อมลูกศรชี้ขึ้น-ลง และระยะห่างเท่ากับช่องรหัส/ชื่อ */
+        .select-wrap { position:relative; width:100%; }
+        .select-wrap select { appearance:none; -webkit-appearance:none; -moz-appearance:none; padding:.75rem 2.5rem .75rem .95rem; cursor:pointer; }
+        .select-wrap .sel-arrow { position:absolute; right:.95rem; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--m); pointer-events:none; transition:transform .22s ease, color .2s ease; }
+        .select-wrap.open .sel-arrow { transform:translateY(-50%) rotate(180deg); color:var(--p); }
+
+        .filter-wrap { width:260px; }
+        .filter-wrap select.filter-sel { padding:.5rem 2.5rem .5rem .9rem; font-size:.9rem; }
+        .filter-wrap .sel-arrow { right:.9rem; }
+
         .btn { padding:.8rem 1.2rem; border:none; border-radius:8px; font-size:.95rem; font-weight:500; cursor:pointer; transition:.2s; width:100%; }
         .btn-p { background:var(--p); color:#fff; }
         .btn-p:hover { background:var(--pd); }
@@ -106,7 +116,12 @@
                 <div class="form-grid">
                     <div class="fg span-3">
                         <label>รายวิชา *</label>
-                        <select id="subject"></select>
+                        <div class="select-wrap" id="wrap-subject">
+                            <select id="subject"></select>
+                            <svg class="sel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
                     </div>
                     <div class="fg"><label>รหัสนักเรียน *</label><input id="id" placeholder="เช่น 67001"></div>
                     <div class="fg span-2"><label>ชื่อ-นามสกุล *</label><input id="name" placeholder="เช่น เด็กชายรักเรียน ไพธอน"></div>
@@ -125,9 +140,14 @@
             <div class="th-bar">
                 <h2>ตารางสรุปผลการเรียน</h2>
                 <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
-                    <select id="filter-sub" class="filter-sel" onchange="render()">
-                        <option value="ALL">แสดงทุกรายวิชา</option>
-                    </select>
+                    <div class="select-wrap filter-wrap" id="wrap-filter">
+                        <select id="filter-sub" class="filter-sel" onchange="render()">
+                            <option value="ALL">แสดงทุกรายวิชา</option>
+                        </select>
+                        <svg class="sel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
                     <input id="q" class="search" placeholder="ค้นหารหัส หรือ ชื่อ..." onkeyup="render()">
                     <button class="btn btn-p btn-sm" onclick="tab('add',1)">+ เพิ่มข้อมูลใหม่</button>
                     <button class="btn btn-o btn-sm" onclick="dlCSV()">ดาวน์โหลด CSV</button>
@@ -302,6 +322,14 @@ if __name__ == "__main__":
     SUBJECTS.forEach(sub => {
         $('subject').add(new Option(sub, sub));
         $('filter-sub').add(new Option(sub, sub));
+    });
+
+    // จัดการการหมุนลูกศรขึ้น-ลงของ select ตามสถานะเปิด/ปิด
+    document.querySelectorAll('.select-wrap select').forEach(sel => {
+        const wrap = sel.closest('.select-wrap');
+        sel.addEventListener('mousedown', () => wrap.classList.toggle('open'));
+        sel.addEventListener('change', () => wrap.classList.remove('open'));
+        sel.addEventListener('blur', () => wrap.classList.remove('open'));
     });
 
     window.onclick = () => $('dd-app').classList.remove('open');
