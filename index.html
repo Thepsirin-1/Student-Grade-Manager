@@ -39,7 +39,6 @@
 
         .fg label { display:block; font-size:.92rem; font-weight:500; margin-bottom:.4rem; }
 
-        /* ช่องกรอกข้อมูล รหัสนักเรียน ชื่อ-นามสกุล คะแนน */
         .fg input {
             padding:.75rem .95rem;
             border:1px solid var(--bd);
@@ -52,10 +51,8 @@
         }
         .fg input:focus, .search:focus, .filter-sel:focus, .select-wrap select:focus { outline:none; border-color:var(--p); }
 
-        /* ช่องค้นหาในตาราง */
         .search { padding:.5rem .95rem; border:1px solid var(--bd); border-radius:8px; font-size:.9rem; width:220px; background:#fff; color:var(--t); }
 
-        /* กรอบครอบ Select รายวิชา — ปรับระยะห่างข้อความกับกรอบซ้าย-บน-ล่าง ให้เท่ากับช่องรหัสนักเรียน/ชื่อ-นามสกุล เป๊ะๆ */
         .select-wrap { position:relative; width:100%; }
         .select-wrap select {
             appearance:none;
@@ -85,7 +82,6 @@
         }
         .select-wrap.open .sel-arrow { transform:translateY(-50%) rotate(180deg); color:var(--p); }
 
-        /* ตัวกรองรายวิชาในหน้าตาราง — ใช้ระยะห่างซ้าย .95rem เท่ากัน */
         .filter-wrap { width:260px; }
         .filter-wrap select.filter-sel { padding:.5rem 2.5rem .5rem .95rem; font-size:.9rem; line-height:1.4; }
         .filter-wrap .sel-arrow { right:.95rem; }
@@ -109,7 +105,10 @@
         .tc { text-align:center; } .tr { text-align:right; }
         .badge { padding:.25rem .75rem; border-radius:999px; font-size:.82rem; font-weight:600; white-space:nowrap; }
         .pass { background:#dcfce7; color:#15803d; } .fail { background:#fee2e2; color:#b91c1c; }
-        .sub-badge { display:inline-block; padding:.2rem .55rem; border-radius:6px; font-size:.82rem; background:#f1f5f9; color:#334155; border:1px solid #e2e8f0; }
+
+        /* ปรับชื่อวิชาในตารางให้เป็นแบบมินิมอล ไม่มีกรอบสี่เหลี่ยม เหมือนคอลัมน์ข้อความอื่นๆ */
+        .sub-text { color:var(--t); font-size:.93rem; }
+
         .pill { display:inline-block; min-width:38px; padding:.2rem .55rem; border-radius:6px; font-weight:600; background:#eff6ff; color:var(--pd); }
         .del { background:#fee2e2; color:#dc2626; border:none; padding:.35rem .75rem; border-radius:6px; cursor:pointer; font-size:.85rem; }
         .del:hover { background:#fecaca; }
@@ -356,13 +355,11 @@ if __name__ == "__main__":
     let data = [];
     let nextUid = 1;
 
-    // เติมรายการวิชาใน Dropdown ฟอร์ม และ Dropdown ตัวกรอง
     SUBJECTS.forEach(sub => {
         $('subject').add(new Option(sub, sub));
         $('filter-sub').add(new Option(sub, sub));
     });
 
-    // จัดการการหมุนลูกศรขึ้น-ลงของ select ตามสถานะเปิด/ปิด
     document.querySelectorAll('.select-wrap select').forEach(sel => {
         const wrap = sel.closest('.select-wrap');
         sel.addEventListener('mousedown', () => wrap.classList.toggle('open'));
@@ -423,7 +420,7 @@ if __name__ == "__main__":
             return `<tr>
                 <td><strong>${s.id}</strong></td>
                 <td>${s.name}</td>
-                <td><span class="sub-badge">${s.subject}</span></td>
+                <td><span class="sub-text">${s.subject}</span></td>
                 <td class="tr">${s.w.toFixed(1)}</td>
                 <td class="tr">${s.m.toFixed(1)}</td>
                 <td class="tr">${s.f.toFixed(1)}</td>
